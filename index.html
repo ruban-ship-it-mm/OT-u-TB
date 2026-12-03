@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1411">
+<title>MMPOF · Фиксация нарушений ТБ</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --brand:#3A5A50;--brand-2:#4C7264;--brand-3:#6E9A8A;--brand-soft:#E7EFEB;
+  --dark:#0C1411;--dark-2:#16241F;
+  --bg:#F4F7F5;--card:#fff;--line:#DCE5E0;--ink:#12211C;--muted:#6C7C76;
+  --ok:#3E8E6E;--warn:#C08A34;--bad:#BE4A3F;
+  --radius:16px;--shadow:0 1px 2px rgba(12,20,17,.05),0 10px 28px rgba(12,20,17,.08);
+}
+html,body{margin:0;padding:0}
+body{font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+  -webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;font-weight:650}
+button{font-family:inherit}
+
+/* ---------- ШАПКА ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:14px 22px;background:var(--dark);color:#fff;border-bottom:3px solid var(--brand)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo-svg{display:block;flex:0 0 auto;filter:drop-shadow(0 2px 8px rgba(58,90,80,.55))}
+.top h1{font-size:16px;letter-spacing:.3px}
+.top p{margin:3px 0 0;font-size:11.5px;color:#8FAA9F;letter-spacing:.2px}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.07);border:1px solid rgba(110,154,138,.45);padding:6px 12px;border-radius:999px;font-size:12px;color:#CFE0DA}
+.btn-role{background:var(--brand);border:1px solid var(--brand-3);color:#fff;padding:8px 15px;border-radius:10px;
+  cursor:pointer;font-size:12.5px;font-weight:650}
+.btn-role:hover{background:var(--brand-2)}
+
+/* ---------- ВКЛАДКИ ---------- */
+.tabs{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap}
+.tab{border:1px solid transparent;background:rgba(255,255,255,.7);color:#31443D;padding:9px 16px;border-radius:12px 12px 0 0;
+  cursor:pointer;font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:8px}
+.tab:hover{background:#fff}
+.tab.active{background:var(--bg);color:var(--brand);border-color:var(--line);border-bottom-color:transparent}
+.pill{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
+
+main{padding:0 22px 44px;max-width:1500px;margin:0 auto}
+
+/* ---------- КАРТОЧКИ ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px}
+.card h2{font-size:14.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:#20302A}
+.card h2 .sub{font-weight:400;color:var(--muted);font-size:12px}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-top:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);
+  border-top:3px solid var(--brand-soft)}
+.kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:650}
+.kpi .val{font-size:26px;font-weight:750;margin-top:4px;line-height:1.1;color:var(--ink)}
+.kpi.ok .val{color:var(--ok)}.kpi.bad .val{color:var(--bad)}.kpi.acc .val{color:var(--brand)}
+.kpi.acc{border-top-color:var(--brand)}.kpi.ok{border-top-color:var(--ok)}.kpi.bad{border-top-color:var(--bad)}
+
+/* ---------- КНОПКИ ---------- */
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;border-radius:10px;cursor:pointer;
+  font-size:13px;font-weight:650;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{border-color:#C4D3CC;background:#F7FAF8}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.danger{color:#9E3A31;border-color:#EBC7C2;background:#FDF6F5}
+.btn.danger:hover{background:#FBEAE8}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.link{background:none;border:none;color:var(--brand);cursor:pointer;font-size:12.5px;padding:0;text-decoration:underline}
+
+/* ---------- ФИЛЬТРЫ И ПОЛЯ ---------- */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:11.5px;color:#54655E;font-weight:650;letter-spacing:.3px}
+input[type=text],input[type=date],input[type=datetime-local],input[type=password],select,textarea{
+  font-family:inherit;font-size:13.5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #CFE2DA;border-color:var(--brand-3)}
+textarea{resize:vertical}
+
+/* ---------- ТАБЛИЦА ---------- */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:70vh}
+table.reg{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;min-width:1080px;background:#fff}
+table.reg th{position:sticky;top:0;z-index:2;background:#EDF3F0;text-align:left;padding:10px 11px;font-size:11px;
+  text-transform:uppercase;letter-spacing:.6px;color:#4C5C55;border-bottom:1px solid var(--line);white-space:nowrap}
+table.reg td{padding:10px 11px;border-bottom:1px solid #EEF3F1;vertical-align:top}
+table.reg tr:hover td{background:#F8FBF9}
+table.reg tr.overdue td{background:#FDF5F4}
+table.reg tr.overdue:hover td{background:#FBEDEB}
+.nowrap{white-space:nowrap}
+.center{text-align:center}
+.desc-cell{min-width:220px}
+.cd-cell{min-width:220px;color:#54655E}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.cam{font-size:11px;color:#4C5C55;background:var(--brand-soft);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.triage{display:inline-block;font-size:10.5px;font-weight:750;color:#8A5A12;background:#FBF0DC;border:1px solid #EBD6AE;
+  border-radius:6px;padding:1px 7px;margin-left:6px;letter-spacing:.3px}
+.red{color:var(--bad);font-weight:650}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;padding:3px 7px;margin:0 2px;font-size:13px}
+.icon-btn:hover{background:#F2F7F4;border-color:#C4D3CC}
+
+/* ---------- ПЕРЕКЛЮЧАТЕЛЬ ---------- */
+.switch{position:relative;display:inline-block;width:44px;height:24px;vertical-align:middle;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .slider{position:absolute;inset:0;background:#CBD7D1;border-radius:999px;transition:.18s;cursor:pointer}
+.switch .slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;top:3px;background:#fff;border-radius:50%;
+  transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + .slider{background:var(--ok)}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+
+/* ---------- РЕЖИМ СОТРУДНИКА ---------- */
+#view-worker{padding:18px 0 0;max-width:620px;margin:0 auto}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+.wtitle{font-size:17px;font-weight:750;color:var(--dark);margin-bottom:4px}
+.wsub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+.big-btn{width:100%;min-height:60px;border-radius:14px;border:1.5px solid var(--line);background:#FBFDFC;cursor:pointer;
+  display:flex;align-items:center;gap:13px;padding:14px 16px;margin-bottom:12px;text-align:left;transition:.15s;color:var(--ink)}
+.big-btn:hover{border-color:var(--brand-3);background:#F4FAF7}
+.big-btn .bi{font-size:20px;flex:0 0 auto}
+.big-btn .bt{font-size:15px;font-weight:700;display:block;line-height:1.25}
+.big-btn .bs{font-size:11.5px;color:var(--muted);font-weight:500;display:block;margin-top:2px}
+.big-btn.filled{border-color:var(--brand);background:var(--brand-soft)}
+.big-btn.snap{border-style:dashed;border-color:var(--brand-3);color:var(--brand)}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:12.5px;font-weight:750;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.wfield{margin:14px 0 6px}
+.wfield label{display:block;font-size:12px;font-weight:700;color:#54655E;margin-bottom:6px;letter-spacing:.3px}
+.btn-send{width:100%;min-height:56px;border-radius:14px;background:var(--brand);color:#fff;border:none;font-size:15px;
+  font-weight:750;cursor:pointer;margin-top:14px;letter-spacing:.3px}
+.btn-send:hover{background:var(--brand-2)}
+.btn-send:disabled{background:#C4D3CC;cursor:not-allowed}
+details.more{margin-top:10px;font-size:12.5px;color:var(--muted)}
+details.more summary{cursor:pointer;font-weight:650;color:var(--brand-2);outline:none}
+.rep-item{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;background:#fff;display:flex;gap:11px;align-items:center}
+.rep-thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:#EEF3F1;flex:0 0 auto}
+.rep-desc{flex:1;min-width:0;font-size:12.5px;color:#3C4C45}
+.rep-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.st{font-size:10.5px;font-weight:750;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st.new{background:#FBF0DC;color:#8A5A12}
+.st.wip{background:#E9F0FB;color:#25509B}
+.st.done{background:#E4F2EB;color:#256B4E}
+
+/* ---------- МОДАЛЬНЫЕ ОКНА ---------- */
+.modal{position:fixed;inset:0;background:rgba(12,20,17,.55);display:none;align-items:flex-start;justify-content:center;
+  padding:24px 14px;overflow:auto;z-index:50}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;width:100%;max-width:880px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal-box.sm{max-width:420px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:15px}
+.modal-body{padding:18px 20px}
+.modal-foot{display:flex;justify-content:space-between;gap:10px;padding:14px 20px;border-top:1px solid var(--line);
+  background:#F8FAF9;border-radius:0 0 16px 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid .span2{grid-column:1/-1}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.f label{display:block;font-size:11.5px;color:#54655E;font-weight:700;margin-bottom:5px;letter-spacing:.3px}
+.hint{font-size:11.5px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+textarea.cd-auto{color:#95A39D;font-style:italic}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumb{position:relative;width:92px;height:92px;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#EEF3F1}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:4px;right:4px;border:none;background:rgba(12,20,17,.75);color:#fff;border-radius:50%;
+  width:22px;height:22px;cursor:pointer;line-height:1;font-size:13px}
+.switch-wrap{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#54655E;padding-top:6px}
+.err{color:var(--bad);font-size:12px;margin-top:8px;min-height:16px}
+
+/* ---------- АНАЛИТИКА ---------- */
+.chart-svg{max-width:100%;height:auto}
+.ax{font-size:11px;fill:#93A29B}
+.ax.pct{fill:#6C7C76}
+.xl{font-size:11px;fill:#4C5C55;font-weight:700}
+.xl2{font-size:10px;fill:#95A39D}
+.pctlabel{font-size:10.5px;fill:#12211C;font-weight:750}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:#F2F7F4;border:1px solid var(--line);border-radius:999px;
+  padding:4px 11px;font-size:12px;color:#33443D}
+.chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+table.stats{width:100%;border-collapse:collapse;font-size:13px}
+table.stats th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#4C5C55;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.stats td{padding:9px 10px;border-bottom:1px solid #EEF3F1}
+.bar{height:8px;background:#E9F0EC;border-radius:999px;overflow:hidden;min-width:110px}
+.bar > span{display:block;height:100%;background:var(--ok);border-radius:999px}
+.empty{padding:34px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ---------- ТОСТ ---------- */
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:26px;background:var(--dark);color:#fff;
+  padding:12px 20px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80;
+  border:1px solid var(--brand-2);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- ПЕЧАТЬ ---------- */
+#printArea{display:none}
+@media print{
+  body > *{display:none !important}
+  #printArea{display:block !important}
+  @page{size:A4;margin:12mm}
+  .pr-head{border-bottom:2px solid #3A5A50;padding-bottom:8px;margin-bottom:12px}
+  .pr-card{border:1px solid #999;border-radius:6px;padding:10px;margin-bottom:10px;page-break-inside:avoid}
+  .pr-card .t{font-weight:700;font-size:12px;color:#3A5A50}
+  .pr-row{display:flex;gap:12px}
+  .pr-fields{flex:1;font-size:11px;line-height:1.45}
+  .pr-img{width:150px;height:110px;object-fit:cover;border-radius:4px;border:1px solid #bbb}
+}
+@media(max-width:640px){
+  .top{padding:12px 14px}
+  main{padding:0 12px 40px}
+  .tabs{padding:10px 12px 0}
+  .top h1{font-size:14px}
+  .top p{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo-svg" viewBox="0 0 100 100" width="44" height="44" aria-label="MMPOF">
+      <circle cx="50" cy="50" r="48" fill="#3A5A50"/>
+      <circle cx="50" cy="50" r="48" fill="none" stroke="#6E9A8A" stroke-width="2" opacity=".6"/>
+      <text x="50" y="51" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF"
+            font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="1">MMPOF</text>
+    </svg>
+    <div>
+      <h1>Фиксация нарушений требований безопасности</h1>
+      <p>Охрана труда · промышленная и пожарная безопасность · экология</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="badge" id="userBadge">—</span>
+    <button class="btn-role" id="btnRole">Вход для специалиста</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" style="display:none">
+  <button class="tab active" data-tab="reg">Реестр <span class="pill" id="cntReg">0</span></button>
+  <button class="tab" data-tab="an">Аналитика</button>
+  <button class="tab" data-tab="data">Данные и обмен</button>
+</nav>
+
+<main>
+  <!-- ================= РЕЖИМ СОТРУДНИКА ================= -->
+  <section id="view-worker">
+    <div class="wcard">
+      <div class="wtitle">Сообщить о нарушении</div>
+      <div class="wsub">Указать себя → сфотографировать → описать. Занимает 20 секунд.</div>
+
+      <button class="big-btn" id="btnFio">
+        <span class="step-num">1</span>
+        <span style="flex:1;min-width:0">
+          <span class="bt" id="fioLabel">ФИО</span>
+          <span class="bs" id="fioHint">нажмите, чтобы указать себя</span>
+        </span>
+        <span style="font-size:18px;color:#95A39D">›</span>
+      </button>
+
+      <button class="big-btn snap" id="btnPhoto">
+        <span class="step-num">2</span>
+        <span style="flex:1;min-width:0">
+          <span class="bt">Добавить фото нарушения</span>
+          <span class="bs" id="photoHint">камера или галерея</span>
+        </span>
+        <span style="font-size:18px;color:#95A39D">＋</span>
+      </button>
+      <input type="file" id="wPhoto" accept="image/*" multiple style="display:none">
+      <div class="thumbs" id="wThumbs"></div>
+
+      <div class="wfield">
+        <label>Комментарий</label>
+        <textarea id="wComment" rows="4" placeholder="Что обнаружено: где, при каких работах, кто и что делал"></textarea>
+      </div>
+
+      <details class="more">
+        <summary>Уточнить место и подразделение (необязательно)</summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <div class="fld"><label>Место</label><input type="text" id="wPlace" placeholder="Цех, участок, объект"></div>
+          <div class="fld"><label>Подразделение</label><input type="text" id="wDept" placeholder="Цех №3, склад…"></div>
+        </div>
+      </details>
+
+      <button class="btn-send" id="btnSend" disabled>Отправить</button>
+      <div class="hint" id="wHint">Заполните ФИО и добавьте фото или комментарий</div>
+    </div>
+
+    <div class="card" id="myCard" style="display:none">
+      <h2>Мои сообщения</h2>
+      <div id="myReports"></div>
+    </div>
+  </section>
+
+  <!-- ================= РЕЕСТР ================= -->
+  <section id="tab-reg" style="display:none">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <h2>Сводный реестр <span class="sub" id="regSub"></span></h2>
+      <div class="filters">
+        <div class="fld" style="flex:1;min-width:230px">
+          <label>Поиск</label>
+          <input type="text" id="q" placeholder="место, ФИО, описание, КД…">
+        </div>
+        <div class="fld"><label>Группа</label><select id="fGroupF"></select></div>
+        <div class="fld"><label>Статус</label>
+          <select id="fStatusF">
+            <option value="">Все</option>
+            <option value="open">Не выполнено</option>
+            <option value="done">Выполнено</option>
+            <option value="overdue">Просрочено</option>
+            <option value="triage">Требуют разбора</option>
+          </select>
+        </div>
+        <div class="fld"><label>Сортировка</label>
+          <select id="sortF">
+            <option value="date-desc">Дата ↓</option>
+            <option value="date-asc">Дата ↑</option>
+            <option value="due-asc">Срок устранения ↑</option>
+            <option value="group">Группа</option>
+            <option value="status">Статус</option>
+          </select>
+        </div>
+        <button class="btn sm" id="btnResetF">Сбросить</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="reg">
+          <thead>
+            <tr>
+              <th>Обнаружено</th><th>Место</th><th>Группа</th><th>Описание</th>
+              <th>Ответственный</th><th>Срок</th><th>КД</th><th class="center">Выполнено</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= АНАЛИТИКА ================= -->
+  <section id="tab-an" style="display:none">
+    <div class="card">
+      <h2>Нарушения по неделям <span class="sub">столбцы — количество по группам, пунктир — % выполненных</span></h2>
+      <div id="chartWeek"></div>
+      <div class="legend" id="legendWeek"></div>
+    </div>
+    <div class="card">
+      <h2>Выполнение по группам нарушений</h2>
+      <div id="groupStats"></div>
+    </div>
+  </section>
+
+  <!-- ================= ДАННЫЕ ================= -->
+  <section id="tab-data" style="display:none">
+    <div class="card">
+      <h2>Профиль специалиста</h2>
+      <div class="filters" style="margin-bottom:0">
+        <div class="fld" style="flex:1;min-width:260px">
+          <label>ФИО и должность</label>
+          <input type="text" id="userName" placeholder="Иванов И.И., инженер по ОТ и ПБ">
+        </div>
+        <button class="btn primary" id="btnSaveUser">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Свод в один файл</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13px;max-width:780px">
+        Каждый пользователь работает в своём браузере, затем выгружает файл. Файлы от всех людей загружаются здесь —
+        записи объединяются по уникальному номеру, дубли не появляются, более свежая версия записи побеждает.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="btnCsv">⤓ CSV для Excel</button>
+        <button class="btn" id="btnXls">⤓ XLS для Excel</button>
+        <button class="btn" id="btnJson">⤓ JSON-архив с фото</button>
+        <button class="btn primary" id="btnPrint">🖨 Печать / PDF отчёта</button>
+        <label class="btn" style="cursor:pointer">
+          ⤒ Загрузить файлы (JSON)
+          <input type="file" id="fileImport" accept=".json,application/json" multiple style="display:none">
+        </label>
+      </div>
+      <div class="hint" id="importLog"></div>
+    </div>
+
+    <div class="card">
+      <h2>Доступ и служебное</h2>
+      <div class="filters">
+        <div class="fld" style="min-width:200px">
+          <label>PIN специалиста</label>
+          <input type="password" id="pinSet" placeholder="новый PIN">
+        </div>
+        <button class="btn" id="btnSavePin">Сменить PIN</button>
+        <button class="btn" id="btnDemo">Добавить демо-данные</button>
+        <button class="btn danger" id="btnClear">Очистить реестр</button>
+      </div>
+      <p class="hint">PIN по умолчанию — <b>1234</b>. Смените его, иначе аналитику увидит любой. Данные хранятся локально в браузере (IndexedDB).</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ МОДАЛКА: КАРТОЧКА НАРУШЕНИЯ ============ -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Нарушение · карточка</h3>
+      <button class="icon-btn" id="btnCloseX">✕</button>
+    </div>
+    <form id="form">
+      <div class="modal-body">
+        <div class="grid">
+          <div class="f"><label>Дата и время обнаружения *</label><input type="datetime-local" id="fDate" required></div>
+          <div class="f"><label>Кто обнаружил *</label><input type="text" id="fFound" required placeholder="ФИО, должность"></div>
+          <div class="f"><label>Место обнаружения</label><input type="text" id="fPlace" placeholder="Цех / участок / объект"></div>
+          <div class="f"><label>Подразделение / владелец территории</label><input type="text" id="fDept" placeholder="Цех №3, склад ГСМ…"></div>
+          <div class="f"><label>Группа нарушения</label><select id="fGroup"></select></div>
+          <div class="f"><label>Уровень риска</label><select id="fSev"></select></div>
+
+          <div class="f span2">
+            <label>Описание нарушения *</label>
+            <textarea id="fDesc" rows="3" required placeholder="Что именно обнаружено, при каких работах"></textarea>
+          </div>
+
+          <div class="f span2">
+            <label>Фотофиксация</label>
+            <input type="file" id="fPhoto" accept="image/*" multiple>
+            <div class="thumbs" id="thumbs"></div>
+          </div>
+
+          <div class="f"><label>Ответственный за устранение</label><input type="text" id="fResp" placeholder="ФИО, должность"></div>
+          <div class="f"><label>Срок устранения</label><input type="date" id="fDue"></div>
+
+          <div class="f span2">
+            <label>Корректирующее действие (КД)</label>
+            <textarea id="fCd" rows="4"></textarea>
+            <div class="hint">
+              <span>Серый текст — автоматическое предложение по группе и ключевым словам описания. Начните печатать — станет вашим.</span>
+              <button type="button" class="link" id="btnSuggest">↻ предложить заново</button>
+            </div>
+          </div>
+
+          <div class="f">
+            <label>Статус</label>
+            <div class="switch-wrap">
+              <span>нет</span>
+              <label class="switch"><input type="checkbox" id="fDone"><span class="slider"></span></label>
+              <span>выполнено</span>
+            </div>
+          </div>
+          <div class="f"><label>Дата фактического выполнения</label><input type="date" id="fDoneDate"></div>
+
+          <div class="f span2"><label>Комментарий по закрытию</label>
+            <textarea id="fClose" rows="2" placeholder="Что сделано, чем подтверждено"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn danger" id="btnDelete" style="display:none">Удалить запись</button>
+        <div style="display:flex;gap:10px;margin-left:auto">
+          <button type="button" class="btn ghost" id="btnCancel">Отмена</button>
+          <button type="submit" class="btn primary">Сохранить</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ МОДАЛКА: ФИО ============ -->
+<div class="modal" id="fioModal">
+  <div class="modal-box sm">
+    <div class="modal-head"><h3>Как вас зовут</h3><button class="icon-btn" id="fioClose">✕</button></div>
+    <div class="modal-body">
+      <div class="f"><label>ФИО и должность</label>
+        <input type="text" id="fioInput" placeholder="Иванов И.И., оператор">
+      </div>
+      <div class="hint">Указывается один раз — дальше подставляется автоматически.</div>
+    </div>
+    <div class="modal-foot" style="justify-content:flex-end">
+      <button class="btn primary" id="fioSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ МОДАЛКА: PIN ============ -->
+<div class="modal" id="pinModal">
+  <div class="modal-box sm">
+    <div class="modal-head"><h3>Вход для специалиста</h3><button class="icon-btn" id="pinClose">✕</button></div>
+    <div class="modal-body">
+      <div class="f"><label>PIN</label><input type="password" id="pinInput" inputmode="numeric" placeholder="••••"></div>
+      <div class="err" id="pinErr"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:flex-end">
+      <button class="btn primary" id="pinOk">Войти</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ================= СПРАВОЧНИКИ ================= */
+const UNCLASSIFIED = 'Не разобрано';
+
+const GROUPS = [
+  { name:'СИЗ и спецодежда', color:'#3A5A50',
+    cd:'Проверить обеспеченность работников СИЗ по нормам выдачи, выдать недостающие, проверить сроки годности и комплектность. Провести внеплановый инструктаж по правилам применения СИЗ, назначить ответственного за контроль ношения на участке. Повторная проверка — через 3 рабочих дня.' },
+  { name:'Работы на высоте', color:'#7C5C3E',
+    cd:'Приостановить работы до устранения. Проверить наличие наряда-допуска, исправность средств защиты от падения (стропы, карабины, анкерные точки), оградить опасную зону, назначить наблюдающего. Провести внеплановый инструктаж с бригадой.' },
+  { name:'Электробезопасность', color:'#C08A34',
+    cd:'Обесточить участок, вывесить запрещающие плакаты, привлечь электротехнический персонал. Проверить целостность изоляции, заземление и исправность защитных устройств, заменить дефектные элементы. Внести запись в журнал, провести внеплановый инструктаж.' },
+  { name:'Пожарная безопасность', color:'#BE4A3F',
+    cd:'Устранить нарушение немедленно. Проверить наличие и исправность первичных средств пожаротушения, освободить эвакуационные пути и выходы, проверить знаки и план эвакуации. Провести проверку противопожарного режима по объекту и дополнительный инструктаж.' },
+  { name:'Экология и отходы', color:'#4C7264',
+    cd:'Локализовать и устранить загрязнение, собрать отходы и передать по установленной схеме. Проверить герметичность тары и маркировку, внести запись в журнал обращения с отходами, усилить контроль на участке.' },
+  { name:'ПРР и склад', color:'#5B6E9C',
+    cd:'Остановить работы до устранения. Проверить исправность и грузоподъёмность грузозахватных приспособлений и тары, назначить сигнальщика, привести штабелирование в соответствие с нормами. Провести внеплановый инструктаж с персоналом.' },
+  { name:'Ограждения, знаки, проходы', color:'#3E7F86',
+    cd:'Восстановить ограждение и знаки безопасности, обозначить опасную зону, освободить проходы. Назначить ответственного за содержание, включить место в маршрут ежедневного обхода мастера.' },
+  { name:'Документация, наряды, инструктажи', color:'#6E7A72',
+    cd:'Оформить и актуализировать документ, провести внеплановый инструктаж с записью в журнале, назначить ответственного за ведение документации. Выборочно проверить аналогичные документы в других подразделениях.' },
+  { name:'Химическая безопасность, ГСМ', color:'#8C5A78',
+    cd:'Обеспечить хранение в закрытой маркированной таре в отведённом месте, проверить наличие паспортов безопасности и средств первой помощи. Применять соответствующие СИЗ, провести инструктаж, усилить контроль за обращением.' },
+  { name:'Санитарно-бытовые условия', color:'#7D8A5C',
+    cd:'Привести помещение и оборудование в соответствие с санитарными требованиями, назначить ответственного за содержание, включить объект в график периодического контроля.' },
+  { name:'Прочее', color:'#93A29B',
+    cd:'Устранить выявленное отклонение, назначить ответственного и срок, провести внеплановый инструктаж с причастным персоналом, проверить аналогичные места на объекте.' }
+];
+
+const SEVERITIES = [
+  { name:'Не оценено',    color:'#93A29B' },
+  { name:'Незначительное', color:'#3E8E6E' },
+  { name:'Значимое',      color:'#C08A34' },
+  { name:'Серьёзное',     color:'#B9702C' },
+  { name:'Критическое',   color:'#BE4A3F' }
+];
+
+const CHART_GROUPS = GROUPS.concat([{ name: UNCLASSIFIED, color:'#B9C6BF' }]);
+
+const KEYWORDS = [
+  { re:/очк|щиток|стекл|сварк.*лиц/i, cd:'Проверить наличие защитных очков/щитков, организовать выдачу и контроль применения на операции.' },
+  { re:/каск|шлем|головн/i, cd:'Проверить наличие и исправность защитных касок, заменить повреждённые, усилить контроль ношения в зоне работ.' },
+  { re:/респиратор|противогаз|загазован|запыл|аэрозол|дым/i, cd:'Оценить запылённость/загазованность, выдать СИЗ органов дыхания с подходящими фильтрами, проверить герметичность прилегания и время носки.' },
+  { re:/страхов|предохранит|пояс|анкер|строп|карабин|люльк|лестниц|кровл|высот|леса/i, cd:'Проверить наряд-допуск и исправность средств защиты от падения, оградить опасную зону, назначить наблюдающего.' },
+  { re:/огол|изоляц|провод|розет|щит|кабел|электро|напряжен/i, cd:'Обесточить участок, вывесить запрещающие плакаты, устранить неисправность силами электротехнического персонала, проверить заземление.' },
+  { re:/огнетуш|пожар|эвакуац|выход|план|дымо/i, cd:'Проверить наличие и исправность первичных средств пожаротушения, освободить эвакуационные пути и выходы.' },
+  { re:/отход|мусор|разлив|нефтепр|кислот|щелоч|хим|реагент/i, cd:'Локализовать и собрать загрязнение, передать отходы по установленной схеме, проверить герметичность тары и маркировку.' },
+  { re:/кран|груз|стропаль|штабел|поддон|погруз|тельфер/i, cd:'Проверить исправность и грузоподъёмность грузозахватных приспособлений, остановить работы до устранения, назначить сигнальщика.' },
+  { re:/огражд|знак|проход|люк|перил|настил|транше|котлован/i, cd:'Восстановить ограждение и знаки, обозначить опасную зону, освободить проход, включить место в маршрут ежедневного обхода.' },
+  { re:/наряд|инструктаж|журнал|документ|паспорт|удостовер|обучен/i, cd:'Оформить/актуализировать документ, провести внеплановый инструктаж с записью в журнале, назначить ответственного за ведение документации.' },
+  { re:/курен|сигарет/i, cd:'Пресечь курение в неотведённом месте, обозначить и оборудовать место для курения, провести разъяснительную беседу и внеплановый инструктаж.' },
+  { re:/шум|вибрац|освещ|микроклимат|температур/i, cd:'Измерить фактор на рабочем месте, при превышении — ограничить время воздействия и выдать соответствующие СИЗ, включить в план производственного контроля.' }
+];
+
+/* ================= УТИЛИТЫ ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trunc = (s, n) => (s && s.length > n) ? s.slice(0, n - 1) + '…' : (s || '');
+const pad2 = n => String(n).padStart(2, '0');
+function todayStr(){ const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function nowLocal(){ const d = new Date(); return todayStr() + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fmtD(s){ if(!s) return '—'; const p = String(s).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : s; }
+function fmtDT(s){ if(!s) return '—'; const a = String(s).split('T'); return fmtD(a[0]) + (a[1] ? ' ' + a[1] : ''); }
+function fmtNum(v){ return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ','); }
+function groupColor(n){ const g = CHART_GROUPS.find(x => x.name === n); return g ? g.color : '#93A29B'; }
+function sevColor(n){ const s = SEVERITIES.find(x => x.name === n); return s ? s.color : '#93A29B'; }
+function isSpec(){ return sessionStorage.getItem('tb_role') === 'spec'; }
+function currentUser(){ return localStorage.getItem('tb_user') || ''; }
+
+/* ISO-недели */
+function weekKeyFromLocal(date){
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yS = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil((((d - yS) / 86400000) + 1) / 7);
+  return d.getUTCFullYear() + '-W' + pad2(wk);
+}
+function weekKeyFromUTC(d){
+  const dd = new Date(d.getTime());
+  const dayNum = dd.getUTCDay() || 7;
+  dd.setUTCDate(dd.getUTCDate() + 4 - dayNum);
+  const yS = new Date(Date.UTC(dd.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil((((dd - yS) / 86400000) + 1) / 7);
+  return dd.getUTCFullYear() + '-W' + pad2(wk);
+}
+function weekMonday(key){
+  const p = key.split('-W'), y = +p[0], w = +p[1];
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  const dow = jan4.getUTCDay() || 7;
+  return new Date(Date.UTC(y, 0, 4 - (dow - 1) + (w - 1) * 7));
+}
+function niceMax(v){
+  if (v <= 4) return 4;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+
+/* ================= ХРАНИЛИЩЕ ================= */
+const DB_NAME = 'mm_mmpo f'.replace(' ', ''), DB_VER = 1, STORE = 'records';
+let dbPromise = null;
+function db(){
+  if (!dbPromise) dbPromise = new Promise((res, rej) => {
+    const rq = indexedDB.open(DB_NAME, DB_VER);
+    rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath:'id' }); };
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+  return dbPromise;
+}
+async function dbAll(){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(STORE, 'readonly'), rq = tx.objectStore(STORE).getAll();
+    rq.onsuccess = () => res(rq.result || []);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function dbPut(rec){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(rec);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbDel(id){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbClear(){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).clear();
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* ================= СОСТОЯНИЕ ================= */
+let RECORDS = [];
+let currentPhotos = [];
+let workerPhotos = [];
+let editingId = null;
+let cdAuto = true;
+let currentTab = 'reg';
+
+/* ================= ПРЕДЛОЖЕНИЕ КД ================= */
+function suggestCD(groupName, severity, desc){
+  const known = GROUPS.find(x => x.name === groupName);
+  const parts = [];
+  if (severity === 'Критическое' || severity === 'Серьёзное') {
+    parts.push('Немедленно приостановить работы на участке до устранения нарушения.');
+  }
+  parts.push(known ? known.cd
+    : 'Установить причину выявленного отклонения, назначить ответственного и срок устранения, устранить нарушение, провести внеплановый инструктаж с причастным персоналом.');
+  const extra = [];
+  KEYWORDS.forEach(k => { if (k.re.test(desc || '') && !extra.includes(k.cd)) extra.push(k.cd); });
+  if (extra.length) parts.push('Дополнительно: ' + extra.slice(0, 2).join(' '));
+  parts.push('Отметить выполнение в реестре с приложением фото «после».');
+  return parts.join(' ');
+}
+
+/* ================= ТОСТ ================= */
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ================= РОЛИ ================= */
+function showTab(name){
+  currentTab = name;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  $('tab-reg').style.display = name === 'reg' ? '' : 'none';
+  $('tab-an').style.display = name === 'an' ? '' : 'none';
+  $('tab-data').style.display = name === 'data' ? '' : 'none';
+  if (name === 'an') { renderWeekly(); renderGroupStats(); }
+}
+
+function applyRole(){
+  const spec = isSpec();
+  $('tabs').style.display = spec ? 'flex' : 'none';
+  $('view-worker').style.display = spec ? 'none' : 'block';
+  $('btnRole').textContent = spec ? 'Выйти' : 'Вход для специалиста';
+  if (spec) { showTab(currentTab); }
+  else {
+    $('tab-reg').style.display = 'none';
+    $('tab-an').style.display = 'none';
+    $('tab-data').style.display = 'none';
+  }
+  renderAll();
+}
+
+/* ================= РЕНДЕР: KPI ================= */
+function renderKPI(){
+  const all = RECORDS;
+  const done = all.filter(r => r.done).length;
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  const today = todayStr();
+  const overdue = all.filter(r => !r.done && r.dueDate && r.dueDate < today).length;
+  const triage = all.filter(r => r.group === UNCLASSIFIED).length;
+  $('kpis').innerHTML =
+    '<div class="kpi"><div class="lbl">Всего нарушений</div><div class="val">' + all.length + '</div></div>' +
+    '<div class="kpi acc"><div class="lbl">Не выполнено</div><div class="val">' + (all.length - done) + '</div></div>' +
+    '<div class="kpi ok"><div class="lbl">Выполнено</div><div class="val">' + done + '</div></div>' +
+    '<div class="kpi ok"><div class="lbl">% выполнения</div><div class="val">' + pct + '%</div></div>' +
+    '<div class="kpi bad"><div class="lbl">Просрочено</div><div class="val">' + overdue + '</div></div>' +
+    '<div class="kpi acc"><div class="lbl">Требуют разбора</div><div class="val">' + triage + '</div></div>';
+}
+
+/* ================= ФИЛЬТРАЦИЯ ================= */
+function filteredRecords(){
+  let out = RECORDS.slice();
+  const q = ($('q').value || '').trim().toLowerCase();
+  if (q) out = out.filter(r => [r.place, r.foundBy, r.responsible, r.description, r.cd, r.dept, r.group, r.severity, r.closeComment]
+    .join(' ').toLowerCase().includes(q));
+  const gf = $('fGroupF').value;
+  if (gf) out = out.filter(r => r.group === gf);
+  const sf = $('fStatusF').value;
+  const today = todayStr();
+  if (sf === 'done') out = out.filter(r => r.done);
+  else if (sf === 'open') out = out.filter(r => !r.done);
+  else if (sf === 'overdue') out = out.filter(r => !r.done && r.dueDate && r.dueDate < today);
+  else if (sf === 'triage') out = out.filter(r => r.group === UNCLASSIFIED);
+
+  const s = $('sortF').value;
+  if (s === 'date-desc') out.sort((a, b) => (b.dateFound || '').localeCompare(a.dateFound || ''));
+  else if (s === 'date-asc') out.sort((a, b) => (a.dateFound || '').localeCompare(b.dateFound || ''));
+  else if (s === 'due-asc') out.sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+  else if (s === 'group') out.sort((a, b) => a.group.localeCompare(b.group) || (b.dateFound || '').localeCompare(a.dateFound || ''));
+  else if (s === 'status') out.sort((a, b) => Number(a.done) - Number(b.done) || (b.dateFound || '').localeCompare(a.dateFound || ''));
+  return out;
+}
+
+/* ================= РЕНДЕР: ТАБЛИЦА ================= */
+function renderTable(){
+  const rows = filteredRecords();
+  const today = todayStr();
+  $('cntReg').textContent = RECORDS.length;
+  $('regSub').textContent = '· показано ' + rows.length + ' из ' + RECORDS.length;
+  const tb = $('tbody');
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="9"><div class="empty">Записей нет</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = rows.map(r => {
+    const overdue = !r.done && r.dueDate && r.dueDate < today;
+    const uncl = r.group === UNCLASSIFIED;
+    const sevBadge = (r.severity === 'Критическое' || r.severity === 'Серьёзное')
+      ? '<div class="nowrap" style="font-size:11px;color:' + sevColor(r.severity) + ';font-weight:750;margin-top:3px">' + esc(r.severity.toUpperCase()) + '</div>' : '';
+    return '<tr data-id="' + r.id + '" class="' + (overdue ? 'overdue' : '') + '">' +
+      '<td class="nowrap">' + fmtDT(r.dateFound) + '</td>' +
+      '<td>' + (r.place ? esc(r.place) : '<span style="color:#95A39D">—</span>') +
+        (r.dept ? '<div style="font-size:11.5px;color:#93A29B">' + esc(r.dept) + '</div>' : '') + '</td>' +
+      '<td>' + (uncl
+        ? '<span class="triage">РАЗОБРАТЬ</span>'
+        : '<span class="dot" style="background:' + groupColor(r.group) + '"></span>' + esc(r.group)) + '</td>' +
+      '<td class="desc-cell">' + esc(trunc(r.description, 90)) + sevBadge +
+        (r.photos && r.photos.length ? '<span class="cam">📷 ' + r.photos.length + '</span>' : '') + '</td>' +
+      '<td>' + (r.responsible ? esc(r.responsible) : '<span style="color:#95A39D">не назначен</span>') + '</td>' +
+      '<td class="nowrap ' + (overdue ? 'red' : '') + '">' + fmtD(r.dueDate) + '</td>' +
+      '<td class="cd-cell">' + esc(trunc(r.cd, 110)) + '</td>' +
+      '<td class="center"><label class="switch"><input type="checkbox" data-toggle="' + r.id + '"' + (r.done ? ' checked' : '') + '><span class="slider"></span></label></td>' +
+      '<td class="center nowrap">' +
+        '<button class="icon-btn" data-edit="' + r.id + '" title="Открыть карточку">✎</button>' +
+        '<button class="icon-btn" data-del="' + r.id + '" title="Удалить">🗑</button>' +
+      '</td></tr>';
+  }).join('');
+}
+
+/* ================= РЕНДЕР: НЕДЕЛЬНЫЙ ГРАФИК ================= */
+function renderWeekly(){
+  const box = $('chartWeek'), legend = $('legendWeek');
+  const recs = filteredRecords();
+  box.innerHTML = ''; legend.innerHTML = '';
+  if (!recs.length) { box.innerHTML = '<div class="empty">Нет данных для графика</div>'; return; }
+
+  const map = new Map();
+  recs.forEach(r => {
+    const dt = new Date(r.dateFound);
+    if (isNaN(dt)) return;
+    const k = weekKeyFromLocal(dt);
+    if (!map.has(k)) map.set(k, { total:0, done:0, byGroup:{} });
+    const w = map.get(k);
+    w.total++; if (r.done) w.done++;
+    w.byGroup[r.group] = (w.byGroup[r.group] || 0) + 1;
+  });
+  const keys = [...map.keys()].sort();
+  if (!keys.length) { box.innerHTML = '<div class="empty">Нет данных для графика</div>'; return; }
+
+  const start = weekMonday(keys[0]), end = weekMonday(keys[keys.length - 1]);
+  const series = [];
+  for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 7)) {
+    const k = weekKeyFromUTC(d);
+    const w = map.get(k) || { total:0, done:0, byGroup:{} };
+    series.push({ key:k, date:new Date(d), total:w.total, done:w.done, byGroup:w.byGroup });
+  }
+  const weeks = series.slice(-14);
+
+  const padL = 46, padR = 56, padT = 20, padB = 58, H = 350;
+  const W = Math.max(680, weeks.length * 74 + padL + padR);
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const yMax = niceMax(Math.max(1, ...weeks.map(w => w.total)));
+  const step = plotW / weeks.length;
+  const cx = i => padL + step * (i + 0.5);
+  const yCount = v => padT + plotH * (1 - v / yMax);
+  const yPct = p => padT + plotH * (1 - p / 100);
+  const barW = Math.min(46, step * 0.58);
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" class="chart-svg" role="img" aria-label="Недельная динамика нарушений">';
+  for (let i = 0; i <= 4; i++) {
+    const yy = padT + plotH * (1 - i / 4);
+    svg += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="#E6EDE9" stroke-width="1"/>';
+    svg += '<text x="' + (padL - 9) + '" y="' + (yy + 4) + '" text-anchor="end" class="ax">' + fmtNum(yMax * i / 4) + '</text>';
+    svg += '<text x="' + (W - padR + 9) + '" y="' + (yy + 4) + '" class="ax pct">' + (i * 25) + '%</text>';
+  }
+  weeks.forEach((w, i) => {
+    let acc = 0;
+    CHART_GROUPS.forEach(g => {
+      const c = w.byGroup[g.name] || 0;
+      if (!c) return;
+      const y0 = yCount(acc), y1 = yCount(acc + c);
+      svg += '<rect x="' + (cx(i) - barW / 2) + '" y="' + y1 + '" width="' + barW + '" height="' + (y0 - y1) +
+             '" fill="' + g.color + '" rx="2"><title>' + esc(g.name) + ': ' + c + ' (нед. ' + w.key.split('-W')[1] + ')</title></rect>';
+      acc += c;
+    });
+    svg += '<text x="' + cx(i) + '" y="' + (H - padB + 20) + '" text-anchor="middle" class="xl">Нед. ' + w.key.split('-W')[1] + '</text>';
+    svg += '<text x="' + cx(i) + '" y="' + (H - padB + 35) + '" text-anchor="middle" class="xl2">' +
+           pad2(w.date.getUTCDate()) + '.' + pad2(w.date.getUTCMonth() + 1) + '</text>';
+  });
+
+  const pts = [];
+  weeks.forEach((w, i) => { if (w.total) pts.push({ x:cx(i), y:yPct(w.done / w.total * 100), p:Math.round(w.done / w.total * 100), n:w.total }); });
+  if (pts.length > 1) svg += '<path d="M' + pts.map(p => p.x + ',' + p.y).join(' L') + '" fill="none" stroke="#0C1411" stroke-width="2" stroke-dasharray="5 4" opacity=".45"/>';
+  const showLabels = weeks.length <= 10;
+  pts.forEach(p => {
+    svg += '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.5" fill="#fff" stroke="#3A5A50" stroke-width="2"><title>Выполнено ' + p.p + '% из ' + p.n + '</title></circle>';
+    if (showLabels) svg += '<text x="' + p.x + '" y="' + (p.y - 11) + '" text-anchor="middle" class="pctlabel">' + p.p + '%</text>';
+  });
+  svg += '</svg>';
+  box.innerHTML = svg;
+
+  const present = CHART_GROUPS.filter(g => recs.some(r => r.group === g.name));
+  legend.innerHTML = present.map(g => {
+    const t = recs.filter(r => r.group === g.name).length;
+    return '<span class="chip"><i style="background:' + g.color + '"></i>' + esc(g.name) + ' · ' + t + '</span>';
+  }).join('');
+}
+
+/* ================= РЕНДЕР: СТАТИСТИКА ПО ГРУППАМ ================= */
+function renderGroupStats(){
+  const recs = filteredRecords(), box = $('groupStats');
+  if (!recs.length) { box.innerHTML = '<div class="empty">Нет данных</div>'; return; }
+  const data = CHART_GROUPS.map(g => {
+    const rs = recs.filter(r => r.group === g.name);
+    const done = rs.filter(r => r.done).length;
+    return { g, total:rs.length, done, pct: rs.length ? Math.round(done / rs.length * 100) : 0 };
+  }).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
+
+  const totalDone = recs.filter(r => r.done).length;
+  const totalPct = Math.round(totalDone / recs.length * 100);
+
+  box.innerHTML = '<table class="stats"><thead><tr><th>Группа нарушения</th><th>Всего</th><th>Выполнено</th><th>% выполнения</th></tr></thead><tbody>' +
+    data.map(x =>
+      '<tr><td><span class="dot" style="background:' + x.g.color + '"></span>' + esc(x.g.name) + '</td>' +
+      '<td><b>' + x.total + '</b></td><td>' + x.done + '</td>' +
+      '<td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><span style="width:' + x.pct + '%;background:' + x.g.color + '"></span></div><b style="min-width:38px;text-align:right">' + x.pct + '%</b></div></td></tr>'
+    ).join('') +
+    '<tr style="background:#F2F7F4"><td><b>Итого</b></td><td><b>' + recs.length + '</b></td><td><b>' + totalDone + '</b></td>' +
+    '<td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><span style="width:' + totalPct + '%"></span></div><b style="min-width:38px;text-align:right">' + totalPct + '%</b></div></td></tr>' +
+    '</tbody></table>';
+}
+
+/* ================= РЕНДЕР: РЕЖИМ СОТРУДНИКА ================= */
+function renderWorker(){
+  const name = currentUser();
+  $('fioLabel').textContent = name || 'ФИО';
+  $('fioHint').textContent = name ? 'нажмите, чтобы изменить' : 'нажмите, чтобы указать себя';
+  $('btnFio').classList.toggle('filled', !!name);
+
+  $('photoHint').textContent = workerPhotos.length
+    ? 'приложено фото: ' + workerPhotos.length
+    : 'камера или галерея';
+  $('wThumbs').innerHTML = workerPhotos.map((src, i) =>
+    '<div class="thumb"><img src="' + src + '" alt="фото ' + (i + 1) + '"><button type="button" data-wrm="' + i + '">✕</button></div>'
+  ).join('');
+
+  const ok = !!name && (workerPhotos.length > 0 || $('wComment').value.trim().length > 3);
+  $('btnSend').disabled = !ok;
+  $('wHint').textContent = !name ? 'Сначала укажите ФИО'
+    : (!workerPhotos.length && $('wComment').value.trim().length <= 3 ? 'Добавьте фото или опишите нарушение'
+    : 'Готово к отправке');
+
+  const mine = RECORDS.filter(r => r.foundBy === name)
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 10);
+  $('myCard').style.display = mine.length ? '' : 'none';
+  $('myReports').innerHTML = mine.map(r => {
+    const st = r.done ? '<span class="st done">устранено</span>'
+      : (r.group === UNCLASSIFIED ? '<span class="st new">принято</span>' : '<span class="st wip">в работе</span>');
+    const img = (r.photos && r.photos.length) ? '<img class="rep-thumb" src="' + r.photos[0] + '" alt="">' : '<div class="rep-thumb"></div>';
+    return '<div class="rep-item">' + img +
+      '<div class="rep-desc">' + esc(trunc(r.description || '(без комментария)', 80)) +
+      '<div class="rep-meta">' + fmtDT(r.dateFound) + (r.place ? ' · ' + esc(r.place) : '') + '</div></div>' + st + '</div>';
+  }).join('');
+}
+
+/* ================= ОБЩИЙ РЕНДЕР ================= */
+function renderAll(){
+  const name = currentUser();
+  $('userBadge').textContent = name || 'Пользователь не указан';
+  $('userName').value = name;
+  renderKPI();
+  renderTable();
+  renderWeekly();
+  renderGroupStats();
+  renderWorker();
+}
+
+/* ================= ФОТО ================= */
+function fileToDataURL(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 1400;
+        let w = img.width, h = img.height;
+        if (Math.max(w, h) > MAX) { const k = MAX / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = () => reject(new Error('bad image'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+function renderThumbs(){
+  $('thumbs').innerHTML = currentPhotos.map((src, i) =>
+    '<div class="thumb"><img src="' + src + '" alt="фото ' + (i + 1) + '"><button type="button" data-rm="' + i + '">✕</button></div>'
+  ).join('');
+}
+
+/* ================= ФОРМА СПЕЦИАЛИСТА ================= */
+function fillSelects(){
+  const opts = GROUPS.map(g => '<option>' + esc(g.name) + '</option>').join('');
+  $('fGroup').innerHTML = '<option value="' + UNCLASSIFIED + '">— не разобрано —</option>' + opts;
+  $('fGroupF').innerHTML = '<option value="">Все группы</option><option value="' + UNCLASSIFIED + '">Требуют разбора</option>' + opts;
+  $('fSev').innerHTML = SEVERITIES.map(s => '<option>' + esc(s.name) + '</option>').join('');
+}
+
+function updateSuggestion(force){
+  if (!force && !cdAuto) return;
+  $('fCd').value = suggestCD($('fGroup').value, $('fSev').value, $('fDesc').value);
+  $('fCd').classList.add('cd-auto');
+  cdAuto = true;
+}
+
+function openForm(rec){
+  editingId = rec ? rec.id : null;
+  $('modalTitle').textContent = rec ? 'Нарушение · карточка' : 'Нарушение · карточка';
+  $('btnDelete').style.display = rec ? 'inline-flex' : 'none';
+  currentPhotos = rec && rec.photos ? rec.photos.slice() : [];
+
+  $('fDate').value = rec ? rec.dateFound : nowLocal();
+  $('fFound').value = rec ? rec.foundBy : currentUser();
+  $('fPlace').value = rec ? (rec.place || '') : '';
+  $('fDept').value = rec ? (rec.dept || '') : '';
+  $('fGroup').value = rec ? rec.group : UNCLASSIFIED;
+  $('fSev').value = rec ? (SEVERITIES.some(s => s.name === rec.severity) ? rec.severity : 'Не оценено') : 'Не оценено';
+  $('fDesc').value = rec ? rec.description : '';
+  $('fResp').value = rec ? (rec.responsible || '') : '';
+  $('fDue').value = rec ? (rec.dueDate || '') : '';
+  $('fDone').checked = rec ? !!rec.done : false;
+  $('fDoneDate').value = rec ? (rec.doneDate || '') : '';
+  $('fClose').value = rec ? (rec.closeComment || '') : '';
+
+  cdAuto = rec ? (rec.cdAuto !== false) : true;
+  $('fCd').value = rec ? (rec.cd || '') : '';
+  if (!rec || !$('fCd').value) updateSuggestion(true);
+  else $('fCd').classList.toggle('cd-auto', cdAuto);
+
+  renderThumbs();
+  $('modal').classList.add('open');
+  setTimeout(() => $('fDesc').focus(), 60);
+}
+function closeForm(){ $('modal').classList.remove('open'); editingId = null; currentPhotos = []; }
+
+/* ================= СОХРАНЕНИЕ ================= */
+async function saveRecord(e){
+  e.preventDefault();
+  const prev = editingId ? RECORDS.find(r => r.id === editingId) : null;
+  const rec = {
+    id: editingId || ('tb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+    createdAt: prev ? (prev.createdAt || new Date().toISOString()) : new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    dateFound: $('fDate').value,
+    foundBy: $('fFound').value.trim(),
+    place: $('fPlace').value.trim(),
+    dept: $('fDept').value.trim(),
+    group: $('fGroup').value || UNCLASSIFIED,
+    severity: $('fSev').value,
+    description: $('fDesc').value.trim(),
+    photos: currentPhotos.slice(),
+    responsible: $('fResp').value.trim(),
+    dueDate: $('fDue').value,
+    cd: $('fCd').value.trim(),
+    cdAuto: cdAuto,
+    done: $('fDone').checked,
+    doneDate: $('fDone').checked ? ($('fDoneDate').value || todayStr()) : '',
+    closeComment: $('fClose').value.trim()
+  };
+  if (rec.done && !rec.doneDate) rec.doneDate = todayStr();
+
+  await dbPut(rec);
+  if (prev) Object.assign(prev, rec); else RECORDS.push(rec);
+  closeForm();
+  renderAll();
+  toast(prev ? 'Запись обновлена' : 'Нарушение зафиксировано');
+}
+
+async function toggleDone(id, checked){
+  const rec = RECORDS.find(r => r.id === id);
+  if (!rec) return;
+  rec.done = checked;
+  rec.doneDate = checked ? (rec.doneDate || todayStr()) : '';
+  rec.updatedAt = new Date().toISOString();
+  await dbPut(rec);
+  renderAll();
+  if (checked) toast('Отмечено как выполненное');
+}
+
+/* ================= ОТПРАВКА СОТРУДНИКОМ ================= */
+async function sendWorkerReport(){
+  const name = currentUser();
+  if (!name) { toast('Укажите ФИО'); return; }
+  const comment = $('wComment').value.trim();
+  if (!workerPhotos.length && comment.length <= 3) { toast('Добавьте фото или опишите нарушение'); return; }
+
+  const rec = {
+    id: 'tb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    dateFound: nowLocal(),
+    foundBy: name,
+    place: $('wPlace').value.trim(),
+    dept: $('wDept').value.trim(),
+    group: UNCLASSIFIED,
+    severity: 'Не оценено',
+    description: comment || '(без комментария)',
+    photos: workerPhotos.slice(),
+    responsible: '',
+    dueDate: '',
+    cd: '',
+    cdAuto: true,
+    done: false,
+    doneDate: '',
+    closeComment: ''
+  };
+  await dbPut(rec);
+  RECORDS.push(rec);
+  workerPhotos = [];
+  $('wComment').value = '';
+  $('wPlace').value = '';
+  $('wDept').value = '';
+  $('wPhoto').value = '';
+  renderAll();
+  toast('Спасибо! Сообщение передано специалисту по ТБ');
+}
+
+/* ================= ЭКСПОРТ ================= */
+function download(filename, content, mime){
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime || 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+const CSV_HEAD = ['ID','Дата обнаружения','Кто обнаружил','Место обнаружения','Подразделение','Группа нарушения',
+  'Уровень риска','Описание нарушения','Корректирующее действие (КД)','Ответственный','Срок устранения',
+  'Выполнено','Дата выполнения','Комментарий по закрытию','Фото, шт.'];
+
+function csvRow(r){
+  return [r.id, fmtDT(r.dateFound), r.foundBy, r.place, r.dept || '', r.group, r.severity, r.description, r.cd,
+    r.responsible || '', r.dueDate ? fmtD(r.dueDate) : '', r.done ? 'Да' : 'Нет',
+    r.doneDate ? fmtD(r.doneDate) : '', r.closeComment || '', (r.photos || []).length];
+}
+
+function exportCSV(){
+  const rows = filteredRecords();
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [CSV_HEAD.map(q).join(';')].concat(rows.map(r => csvRow(r).map(q).join(';')));
+  download('MMPOF_нарушения_' + todayStr() + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('CSV выгружен: ' + rows.length + ' записей');
+}
+
+function exportXLS(){
+  const rows = filteredRecords();
+  const q = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let html = '<html><head><meta charset="utf-8"></head><body><table border="1" cellspacing="0" cellpadding="4"><thead><tr>' +
+    CSV_HEAD.map(h => '<th style="background:#DDE9E4">' + q(h) + '</th>').join('') + '</tr></thead><tbody>';
+  rows.forEach(r => { html += '<tr>' + csvRow(r).map(v => '<td>' + q(v) + '</td>').join('') + '</tr>'; });
+  html += '</tbody></table></body></html>';
+  download('MMPOF_нарушения_' + todayStr() + '.xls', '\uFEFF' + html, 'application/vnd.ms-excel');
+  toast('XLS выгружен: ' + rows.length + ' записей');
+}
+
+function exportJSON(){
+  const payload = {
+    app: 'MMPOF-TB-Register', version: 2, exportedAt: new Date().toISOString(),
+    exportedBy: currentUser(), records: RECORDS
+  };
+  download('MMPOF_архив_' + todayStr() + '.json', JSON.stringify(payload, null, 1), 'application/json');
+  toast('Архив выгружен: ' + RECORDS.length + ' записей с фото');
+}
+
+/* ================= ИМПОРТ ================= */
+function normalizeRecord(r){
+  return {
+    id: r.id || ('tb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+    createdAt: r.createdAt || new Date().toISOString(),
+    updatedAt: r.updatedAt || new Date().toISOString(),
+    dateFound: r.dateFound || '',
+    foundBy: r.foundBy || '',
+    place: r.place || '',
+    dept: r.dept || '',
+    group: (CHART_GROUPS.some(g => g.name === r.group)) ? r.group : UNCLASSIFIED,
+    severity: SEVERITIES.some(s => s.name === r.severity) ? r.severity : 'Не оценено',
+    description: r.description || '',
+    photos: Array.isArray(r.photos) ? r.photos : [],
+    responsible: r.responsible || '',
+    dueDate: r.dueDate || '',
+    cd: r.cd || '',
+    cdAuto: r.cdAuto !== false,
+    done: !!r.done,
+    doneDate: r.doneDate || '',
+    closeComment: r.closeComment || ''
+  };
+}
+
+async function importFiles(files){
+  let added = 0, updated = 0, skipped = 0, failed = 0;
+  for (const file of files) {
+    let text, data;
+    try { text = await file.text(); } catch (e) { failed++; continue; }
+    try { data = JSON.parse(text); } catch (e) { failed++; continue; }
+    const list = Array.isArray(data) ? data : (data.records || []);
+    for (const raw of list) {
+      const rec = normalizeRecord(raw);
+      const ex = RECORDS.find(r => r.id === rec.id);
+      if (!ex) { RECORDS.push(rec); await dbPut(rec); added++; }
+      else if ((rec.updatedAt || '') > (ex.updatedAt || '')) { Object.assign(ex, rec); await dbPut(ex); updated++; }
+      else skipped++;
+    }
+  }
+  renderAll();
+  $('importLog').textContent = 'Импорт: добавлено ' + added + ', обновлено ' + updated +
+    ', пропущено ' + skipped + (failed ? ', ошибок чтения: ' + failed : '');
+  toast('Импорт: +' + added + ' / обновлено ' + updated);
+}
+
+/* ================= ПЕЧАТЬ ================= */
+function printReport(){
+  const rows = filteredRecords(), name = currentUser();
+  let html = '<div class="pr-head"><div style="font-size:16px;font-weight:800;color:#3A5A50">MMPOF · Сводный отчёт по нарушениям требований безопасности</div>' +
+    '<div style="font-size:11px;margin-top:4px">Сформирован: ' + fmtDT(nowLocal()) + (name ? ' · ' + esc(name) : '') +
+    ' · записей: ' + rows.length + '</div></div>';
+  rows.forEach((r, i) => {
+    html += '<div class="pr-card"><div class="t">' + (i + 1) + '. ' + esc(r.group) + ' · ' + esc(r.severity) + ' · ' +
+      esc(r.place || '—') + ' · ' + fmtDT(r.dateFound) + '</div><div class="pr-row" style="margin-top:6px">' +
+      '<div class="pr-fields">' +
+      '<div><b>Обнаружил:</b> ' + esc(r.foundBy) + (r.dept ? ' · ' + esc(r.dept) : '') + '</div>' +
+      '<div><b>Нарушение:</b> ' + esc(r.description) + '</div>' +
+      '<div><b>КД:</b> ' + esc(r.cd) + '</div>' +
+      '<div><b>Ответственный:</b> ' + (esc(r.responsible) || 'не назначен') + ' · <b>Срок:</b> ' + fmtD(r.dueDate) + '</div>' +
+      '<div><b>Статус:</b> ' + (r.done ? 'выполнено ' + fmtD(r.doneDate) : 'НЕ ВЫПОЛНЕНО') +
+      (r.closeComment ? ' · ' + esc(r.closeComment) : '') + '</div></div>' +
+      ((r.photos && r.photos.length) ? '<img class="pr-img" src="' + r.photos[0] + '" alt="фото">' : '') +
+      '</div></div>';
+  });
+  $('printArea').innerHTML = html;
+  window.print();
+}
+
+/* ================= ДЕМО ================= */
+async function seedDemo(){
+  const names = ['Иванов А.С., инженер по ОТ', 'Петрова М.В., эколог', 'Сидоров К.Н., мастер участка', 'Кузнецов Д.П., специалист по ПБ'];
+  const demo = [
+    ['Цех №1 · участок сборки', 'СИЗ и спецодежда', 'Значимое', 'Двое работников выполняют обработку деталей без защитных очков, спецодежда не застёгнута'],
+    ['Цех №3 · гальваника', 'Химическая безопасность, ГСМ', 'Серьёзное', 'Ёмкость с реагентом без маркировки, рядом нет паспорта безопасности'],
+    ['Склад ГСМ', 'Экология и отходы', 'Значимое', 'Разлив масла на площадке, обтирочный материал в открытом ящике'],
+    ['Эстакада, отметка +6 м', 'Работы на высоте', 'Критическое', 'Работы ведутся без наряда-допуска, страховочный пояс не закреплён'],
+    ['Цех №2 · термический участок', 'Электробезопасность', 'Серьёзное', 'Открыт щит управления, оголён провод, отсутствует плакат безопасности'],
+    ['Ремонтный бокс', 'Пожарная безопасность', 'Значимое', 'Эвакуационный выход загромождён тарой, огнетушитель просрочен'],
+    ['Кровля корпуса Б', 'Ограждения, знаки, проходы', 'Серьёзное', 'Отсутствует ограждение по краю кровли, не обозначена опасная зона'],
+    ['Участок упаковки', 'ПРР и склад', 'Значимое', 'Стропальщик без удостоверения, строп с повреждением пряди'],
+    ['Цех №1 · бытовки', 'Санитарно-бытовые условия', 'Незначительное', 'Раздевалка не убрана, нет мыла в умывальнике'],
+    ['Территория завода', 'Документация, наряды, инструктажи', 'Значимое', 'Журнал инструктажей не заполнен за текущий месяц'],
+    ['Погрузочная площадка', 'ПРР и склад', 'Критическое', 'Работник находится под поднятым грузом'],
+    ['Цех №3 · склад кислот', 'Химическая безопасность, ГСМ', 'Серьёзное', 'Хранение кислоты совместно со щёлочью'],
+    ['Цех №2 · проход', 'Ограждения, знаки, проходы', 'Незначительное', 'Проход загромождён поддонами'],
+    ['Участок сварки', 'СИЗ и спецодежда', 'Значимое', 'Сварщик без щитка и респиратора, дым не удаляется'],
+    ['Электрощитовая', 'Электробезопасность', 'Серьёзное', 'Дверь щитовой открыта, доступ посторонним не ограничен'],
+    ['Склад ВМ', 'Пожарная безопасность', 'Значимое', 'Курение в неотведённом месте у склада']
+  ];
+  const today = new Date();
+  for (let i = 0; i < demo.length; i++) {
+    const d = new Date(today.getTime() - (i * 1.7 + Math.random() * 1.2) * 86400000);
+    const dateFound = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(9 + (i % 8)) + ':' + pad2((i * 7) % 60);
+    const done = (i % 10 < 6);
+    const due = new Date(d.getTime() + 7 * 86400000);
+    const rec = {
+      id: 'tb_demo_' + i + '_' + Math.random().toString(36).slice(2, 6),
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      dateFound, foundBy: names[i % names.length], place: demo[i][0], dept: demo[i][0].split('·')[0].trim(),
+      group: demo[i][1], severity: demo[i][2], description: demo[i][3], photos: [],
+      responsible: ['Мастер смены Ковалёв П.С.', 'Начальник участка Орлов В.А.', 'Механик Зайцев И.И.'][i % 3],
+      dueDate: due.getFullYear() + '-' + pad2(due.getMonth() + 1) + '-' + pad2(due.getDate()),
+      cd: '', cdAuto: true, done,
+      doneDate: done ? due.getFullYear() + '-' + pad2(due.getMonth() + 1) + '-' + pad2(due.getDate()) : '',
+      closeComment: done ? 'Выполнено, проведён внеплановый инструктаж, фото «после» приложено.' : ''
+    };
+    rec.cd = suggestCD(rec.group, rec.severity, rec.description);
+    RECORDS.push(rec);
+    await dbPut(rec);
+  }
+  renderAll();
+  toast('Добавлено демо-записей: ' + demo.length);
+}
+
+/* ================= СОБЫТИЯ ================= */
+function bindEvents(){
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => showTab(btn.dataset.tab));
+  });
+
+  /* --- вход/выход --- */
+  $('btnRole').addEventListener('click', () => {
+    if (isSpec()) {
+      sessionStorage.removeItem('tb_role');
+      applyRole();
+      toast('Вы вышли из режима специалиста');
+    } else {
+      $('pinInput').value = '';
+      $('pinErr').textContent = '';
+      $('pinModal').classList.add('open');
+      setTimeout(() => $('pinInput').focus(), 60);
+    }
+  });
+  $('pinClose').addEventListener('click', () => $('pinModal').classList.remove('open'));
+  $('pinModal').addEventListener('click', e => { if (e.target === $('pinModal')) $('pinModal').classList.remove('open'); });
+  $('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkPin(); } });
+  $('pinOk').addEventListener('click', checkPin);
+  function checkPin(){
+    const pin = localStorage.getItem('tb_pin') || '1234';
+    if ($('pinInput').value === pin) {
+      sessionStorage.setItem('tb_role', 'spec');
+      $('pinModal').classList.remove('open');
+      applyRole();
+      toast('Режим специалиста по ТБ');
+    } else {
+      $('pinErr').textContent = 'Неверный PIN';
+      $('pinInput').value = '';
+      $('pinInput').focus();
+    }
+  }
+
+  /* --- сотрудник --- */
+  $('btnFio').addEventListener('click', () => {
+    $('fioInput').value = currentUser();
+    $('fioModal').classList.add('open');
+    setTimeout(() => $('fioInput').focus(), 60);
+  });
+  $('fioClose').addEventListener('click', () => $('fioModal').classList.remove('open'));
+  $('fioModal').addEventListener('click', e => { if (e.target === $('fioModal')) $('fioModal').classList.remove('open'); });
+  $('fioSave').addEventListener('click', () => {
+    const v = $('fioInput').value.trim();
+    if (!v) { toast('Введите ФИО'); return; }
+    localStorage.setItem('tb_user', v);
+    $('fioModal').classList.remove('open');
+    renderAll();
+  });
+  $('fioInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('fioSave').click(); } });
+
+  $('btnPhoto').addEventListener('click', () => $('wPhoto').click());
+  $('wPhoto').addEventListener('change', async e => {
+    const files = [...e.target.files];
+    for (const f of files) {
+      if (!f.type.startsWith('image/')) continue;
+      try { workerPhotos.push(await fileToDataURL(f)); } catch (err) { toast('Не удалось обработать фото'); }
+    }
+    e.target.value = '';
+    renderWorker();
+  });
+  $('wThumbs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-wrm]');
+    if (!b) return;
+    workerPhotos.splice(+b.dataset.wrm, 1);
+    renderWorker();
+  });
+  $('wComment').addEventListener('input', renderWorker);
+  $('btnSend').addEventListener('click', sendWorkerReport);
+
+  /* --- модалка карточки --- */
+  $('btnCloseX').addEventListener('click', closeForm);
+  $('btnCancel').addEventListener('click', closeForm);
+  $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeForm(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    ['modal', 'fioModal', 'pinModal'].forEach(id => $(id).classList.remove('open'));
+  });
+  $('form').addEventListener('submit', saveRecord);
+
+  $('btnDelete').addEventListener('click', async () => {
+    if (!editingId) return;
+    const id = editingId;
+    if (!confirm('Удалить эту запись?')) return;
+    await dbDel(id);
+    RECORDS = RECORDS.filter(r => r.id !== id);
+    closeForm();
+    renderAll();
+    toast('Запись удалена');
+  });
+
+  $('fPhoto').addEventListener('change', async e => {
+    const files = [...e.target.files];
+    for (const f of files) {
+      if (!f.type.startsWith('image/')) continue;
+      try { currentPhotos.push(await fileToDataURL(f)); } catch (err) { toast('Не удалось обработать фото'); }
+    }
+    e.target.value = '';
+    renderThumbs();
+  });
+  $('thumbs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-rm]');
+    if (!b) return;
+    currentPhotos.splice(+b.dataset.rm, 1);
+    renderThumbs();
+  });
+
+  /* --- КД --- */
+  $('fCd').addEventListener('input', () => { cdAuto = false; $('fCd').classList.remove('cd-auto'); });
+  $('btnSuggest').addEventListener('click', () => updateSuggestion(true));
+  let descTimer = null;
+  ['fDesc', 'fGroup', 'fSev'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      if (!cdAuto) return;
+      clearTimeout(descTimer);
+      descTimer = setTimeout(() => updateSuggestion(false), 350);
+    });
+    $(id).addEventListener('change', () => { if (cdAuto) updateSuggestion(false); });
+  });
+  $('fDone').addEventListener('change', () => {
+    if ($('fDone').checked && !$('fDoneDate').value) $('fDoneDate').value = todayStr();
+  });
+
+  /* --- фильтры --- */
+  let searchTimer = null;
+  $('q').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderAll, 200); });
+  ['fGroupF', 'fStatusF', 'sortF'].forEach(id => $(id).addEventListener('change', renderAll));
+  $('btnResetF').addEventListener('click', () => {
+    $('q').value = ''; $('fGroupF').value = ''; $('fStatusF').value = ''; $('sortF').value = 'date-desc';
+    renderAll();
+  });
+
+  /* --- таблица --- */
+  $('tbody').addEventListener('click', async e => {
+    const tgl = e.target.closest('input[data-toggle]');
+    if (tgl) { await toggleDone(tgl.dataset.toggle, tgl.checked); return; }
+    const del = e.target.closest('button[data-del]');
+    if (del) {
+      const rec = RECORDS.find(x => x.id === del.dataset.del);
+      if (!rec) return;
+      if (!confirm('Удалить запись «' + trunc(rec.description, 60) + '»?')) return;
+      await dbDel(rec.id);
+      RECORDS = RECORDS.filter(r => r.id !== rec.id);
+      renderAll();
+      toast('Запись удалена');
+      return;
+    }
+    const ed = e.target.closest('button[data-edit]');
+    if (ed) { const r = RECORDS.find(x => x.id === ed.dataset.edit); if (r) openForm(r); return; }
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) { const r = RECORDS.find(x => x.id === tr.dataset.id); if (r) openForm(r); }
+  });
+
+  /* --- данные --- */
+  $('btnSaveUser').addEventListener('click', () => {
+    const v = $('userName').value.trim();
+    if (v) localStorage.setItem('tb_user', v); else localStorage.removeItem('tb_user');
+    renderAll();
+    toast('Сохранено');
+  });
+  $('btnSavePin').addEventListener('click', () => {
+    const v = $('pinSet').value.trim();
+    if (v.length < 3) { toast('PIN — минимум 3 символа'); return; }
+    localStorage.setItem('tb_pin', v);
+    $('pinSet').value = '';
+    toast('PIN изменён');
+  });
+  $('btnCsv').addEventListener('click', exportCSV);
+  $('btnXls').addEventListener('click', exportXLS);
+  $('btnJson').addEventListener('click', exportJSON);
+  $('btnPrint').addEventListener('click', printReport);
+  $('fileImport').addEventListener('change', async e => {
+    const files = [...e.target.files];
+    if (files.length) await importFiles(files);
+    e.target.value = '';
+  });
+  $('btnDemo').addEventListener('click', seedDemo);
+  $('btnClear').addEventListener('click', async () => {
+    if (!confirm('Удалить ВСЕ записи из этого браузера? Сначала сделайте JSON-архив.')) return;
+    await dbClear();
+    RECORDS = [];
+    renderAll();
+    toast('Реестр очищен');
+  });
+}
+
+/* ================= ЗАПУСК ================= */
+(async function init(){
+  fillSelects();
+  bindEvents();
+  try { RECORDS = await dbAll(); }
+  catch (e) { RECORDS = []; toast('Хранилище недоступно — данные будут потеряны после закрытия'); }
+  applyRole();
+})();
+</script>
+</body>
+</html>
